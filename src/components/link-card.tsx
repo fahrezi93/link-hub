@@ -28,19 +28,26 @@ export function LinkCard({ title, url, icon: Icon, color, className, index }: Li
                 target="_blank"
                 rel="noopener noreferrer"
                 className={cn(
-                    "relative flex items-center p-4 rounded-xl border border-border bg-card/50 backdrop-blur-sm transition-all duration-300 hover:bg-accent/50 hover:border-accent hover:shadow-lg group overflow-hidden",
+                    "relative flex items-center p-4 rounded-xl border border-border bg-card/50 backdrop-blur-sm transition-all duration-500 hover:bg-accent/50 hover:border-accent hover:shadow-lg group overflow-hidden",
                     className
                 )}
             >
-                <div className={cn("p-2.5 rounded-lg bg-background border border-border mr-4 transition-colors group-hover:bg-accent group-hover:text-accent-foreground", color)}>
+                {/* Premium Shine Sweep Effect */}
+                <div className="absolute inset-0 opacity-0 group-hover:opacity-100 group-hover:duration-1000 transition-opacity pointer-events-none">
+                    <div className="absolute inset-y-0 -left-[100%] w-[50%] bg-gradient-to-r from-transparent via-white/10 to-transparent skew-x-[-20deg] group-hover:animate-shimmer pointer-events-none" />
+                </div>
+
+                <div className={cn("relative z-10 p-2.5 rounded-lg bg-background border border-border mr-4 transition-colors group-hover:bg-accent group-hover:text-accent-foreground", color)}>
                     <Icon className="w-5 h-5" />
                 </div>
 
-                <span className="font-medium text-lg text-foreground group-hover:text-primary transition-colors">
-                    {title}
-                </span>
+                <div className="flex flex-col relative z-10">
+                    <span className="font-medium text-lg text-foreground group-hover:text-primary transition-colors">
+                        {title}
+                    </span>
+                </div>
 
-                <div className="ml-auto opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300 text-muted-foreground">
+                <div className="ml-auto opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300 text-muted-foreground relative z-10">
                     <svg
                         xmlns="http://www.w3.org/2000/svg"
                         width="20"

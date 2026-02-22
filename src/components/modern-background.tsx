@@ -60,6 +60,7 @@ export default function ModernBackground() {
     const [isMounted, setIsMounted] = useState(false);
     const [isMobile, setIsMobile] = useState(false);
     const [reducedMotion, setReducedMotion] = useState(false);
+    const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
 
     useEffect(() => {
         setIsMounted(true);
@@ -79,6 +80,20 @@ export default function ModernBackground() {
         return () => window.removeEventListener('resize', checkMobile);
     }, []);
 
+    useEffect(() => {
+        if (isMobile || reducedMotion) return;
+
+        const handleMouseMove = (e: MouseEvent) => {
+            // Calculate mouse position relative to center of screen (-1 to 1)
+            const x = (e.clientX / window.innerWidth) * 2 - 1;
+            const y = (e.clientY / window.innerHeight) * 2 - 1;
+            setMousePosition({ x, y });
+        };
+
+        window.addEventListener('mousemove', handleMouseMove);
+        return () => window.removeEventListener('mousemove', handleMouseMove);
+    }, [isMobile, reducedMotion]);
+
     if (!isMounted) {
         return (
             <div className="fixed inset-0 -z-20 overflow-hidden">
@@ -94,7 +109,7 @@ export default function ModernBackground() {
             <div className="absolute inset-0 bg-gradient-to-tr from-blue-950/20 via-transparent to-purple-950/15" />
 
             {!reducedMotion && (
-                <div className="absolute inset-0">
+                <div className="absolute inset-0 pointer-events-none">
                     <motion.div
                         className="absolute -top-40 -left-60 w-[600px] h-[500px] md:w-[800px] md:h-[700px] rounded-full"
                         style={{
@@ -103,8 +118,8 @@ export default function ModernBackground() {
                             transform: "rotate(-15deg)",
                         }}
                         animate={isMobile ? {} : {
-                            x: [0, 60, 0],
-                            y: [0, 40, 0],
+                            x: [0 + (mousePosition.x * -20), 60 + (mousePosition.x * -20), 0 + (mousePosition.x * -20)],
+                            y: [0 + (mousePosition.y * -20), 40 + (mousePosition.y * -20), 0 + (mousePosition.y * -20)],
                             scale: [1, 1.1, 1],
                         }}
                         transition={{
@@ -122,8 +137,8 @@ export default function ModernBackground() {
                             transform: "rotate(25deg)",
                         }}
                         animate={isMobile ? {} : {
-                            x: [0, -40, 0],
-                            y: [0, 50, 0],
+                            x: [0 + (mousePosition.x * -40), -40 + (mousePosition.x * -40), 0 + (mousePosition.x * -40)],
+                            y: [0 + (mousePosition.y * -40), 50 + (mousePosition.y * -40), 0 + (mousePosition.y * -40)],
                             scale: [1, 0.9, 1],
                         }}
                         transition={{
@@ -142,8 +157,8 @@ export default function ModernBackground() {
                                 transform: "rotate(40deg)",
                             }}
                             animate={{
-                                x: [0, -30, 0],
-                                y: [0, -40, 0],
+                                x: [0 + (mousePosition.x * -60), -30 + (mousePosition.x * -60), 0 + (mousePosition.x * -60)],
+                                y: [0 + (mousePosition.y * -60), -40 + (mousePosition.y * -60), 0 + (mousePosition.y * -60)],
                                 scale: [1, 0.8, 1],
                             }}
                             transition={{
@@ -157,7 +172,9 @@ export default function ModernBackground() {
             )}
 
             {!isMobile && !reducedMotion && (
-                <FloatingParticles />
+                <div className="pointer-events-none">
+                    <FloatingParticles />
+                </div>
             )}
 
             {!isMobile && (

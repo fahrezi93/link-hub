@@ -8,10 +8,12 @@ import {
   MessageCircle,
   Mail,
   Globe,
+  Share2,
 } from "lucide-react";
 import Image from "next/image";
 import { LinkCard } from "@/components/link-card";
 import ModernBackground from "@/components/modern-background";
+import { useState } from "react";
 
 const containerVariants = {
   hidden: { opacity: 0 },
@@ -79,10 +81,32 @@ const links = [
 ];
 
 export default function Home() {
+  const [showToast, setShowToast] = useState(false);
+
+  const handleShare = async () => {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      setShowToast(true);
+      setTimeout(() => setShowToast(false), 2000);
+    } catch (err) {
+      console.error('Failed to copy text: ', err);
+    }
+  };
+
   return (
     <main className="min-h-screen w-full relative flex items-center justify-center p-4 overflow-hidden selection:bg-primary/30">
 
       <ModernBackground />
+
+      {/* Toast Notification */}
+      <motion.div
+        initial={{ opacity: 0, y: -50, x: '-50%' }}
+        animate={{ opacity: showToast ? 1 : 0, y: showToast ? 20 : -50, x: '-50%' }}
+        className="fixed top-0 left-1/2 z-50 flex items-center gap-2 bg-card/80 backdrop-blur-md border border-border px-4 py-2 rounded-full shadow-lg pointer-events-none"
+      >
+        <div className="w-2 h-2 rounded-full bg-green-500" />
+        <span className="text-sm font-medium">Link copied!</span>
+      </motion.div>
 
       <motion.div
         variants={containerVariants}
@@ -90,7 +114,20 @@ export default function Home() {
         animate="visible"
         className="relative z-10 w-full max-w-md mx-auto"
       >
-        <div className="flex flex-col items-center mb-8 text-center space-y-4">
+        <div className="relative flex flex-col items-center mb-8 text-center space-y-4">
+
+          {/* Share Button */}
+          <motion.button
+            variants={itemVariants}
+            onClick={handleShare}
+            className="absolute top-0 right-4 md:-right-4 p-2 rounded-full bg-card/50 backdrop-blur-sm border border-border text-muted-foreground hover:text-foreground hover:bg-accent/50 transition-colors shadow-sm cursor-pointer z-20 group"
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.95 }}
+            title="Share this link"
+          >
+            <Share2 className="w-4 h-4 group-hover:text-primary transition-colors" />
+          </motion.button>
+
           <motion.div
             variants={itemVariants}
             className="relative group cursor-pointer"
@@ -105,11 +142,16 @@ export default function Home() {
                 priority
               />
             </div>
-            <div className="absolute bottom-1 right-1 w-3.5 h-3.5 bg-green-500 border-2 border-background rounded-full" title="Available for work"></div>
+
+            {/* Animated Status Dot */}
+            <div className="absolute bottom-1 right-1 w-3.5 h-3.5" title="Available for work">
+              <span className="absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75 animate-ping"></span>
+              <span className="relative inline-flex rounded-full h-3.5 w-3.5 bg-green-500 border-2 border-background"></span>
+            </div>
           </motion.div>
 
           <motion.div variants={itemVariants} className="space-y-2">
-            <h1 className="text-2xl font-bold tracking-tight">
+            <h1 className="text-3xl md:text-4xl font-bold tracking-tight bg-clip-text text-transparent bg-gradient-to-b from-foreground to-foreground/80">
               Mohammad Fahrezi
             </h1>
             <p className="text-muted-foreground max-w-[280px] mx-auto leading-relaxed text-sm">
